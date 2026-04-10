@@ -79,6 +79,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -120,6 +121,8 @@ public class MainActivity extends Activity {
     private ImageButton mRingEffectButton;
     private ImageButton mHeadlightButton;
     private ImageButton mBuzzerSoundButton;
+    private Button mArmButton;
+    private boolean mIsArmed = false;
     private File mCacheDir;
 
     private TextView mTextView_battery;
@@ -169,6 +172,9 @@ public class MainActivity extends Activity {
         mRingEffectButton = (ImageButton) findViewById(R.id.button_ledRing);
         mHeadlightButton = (ImageButton) findViewById(R.id.button_headLight);
         mBuzzerSoundButton = (ImageButton) findViewById(R.id.button_buzzerSound);
+
+        mArmButton = (Button) findViewById(R.id.button_arm);
+        setupArmButton();
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(this.getPackageName()+".USB_PERMISSION");
@@ -715,6 +721,63 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void setupArmButton() {
+        mArmButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (mIsArmed) {
+                    mPresenter.sendDisarmCommand();
+                    setArmButtonDisarmed();
+                } else {
+                    Toast.makeText(MainActivity.this, R.string.button_arm_long_press_hint, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        mArmButton.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                if (!mIsArmed) {
+                    mPresenter.sendArmCommand();
+                    setArmButtonArmed();
+                }
+                return true;
+            }
+        });
+    }
+
+    public void showArmButton() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                mArmButton.setVisibility(View.VISIBLE);
+                setArmButtonDisarmed();
+            }
+        });
+    }
+
+    public void hideArmButton() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                mArmButton.setVisibility(View.GONE);
+                mIsArmed = false;
+            }
+        });
+    }
+
+    private void setArmButtonArmed() {
+        mIsArmed = true;
+        mArmButton.setText(R.string.button_arm_armed);
+        mArmButton.setBackgroundColor(Color.parseColor("#4CAF50"));
+    }
+
+    private void setArmButtonDisarmed() {
+        mIsArmed = false;
+        mArmButton.setText(R.string.button_arm_disarmed);
+        mArmButton.setBackgroundColor(Color.parseColor("#F44336"));
+    }
+
     public MainPresenter getPresenter() {
         return mPresenter;
     }
@@ -839,6 +902,7 @@ public class MainActivity extends Activity {
         setRingEffectButtonEnablement(false);
         setHeadlightButtonEnablement(false);
         setBuzzerSoundButtonEnablement(false);
+        hideArmButton();
         setBatteryLevel(-1.0f);
     }
 }

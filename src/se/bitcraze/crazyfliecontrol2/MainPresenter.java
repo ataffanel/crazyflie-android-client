@@ -13,6 +13,7 @@ import se.bitcraze.crazyflie.lib.crazyradio.RadioDriver;
 import se.bitcraze.crazyflie.lib.crtp.CommanderPacket;
 import se.bitcraze.crazyflie.lib.crtp.CrtpDriver;
 import se.bitcraze.crazyflie.lib.crtp.CrtpPacket;
+import se.bitcraze.crazyflie.lib.crtp.SupervisorCrtpPacket;
 import se.bitcraze.crazyflie.lib.crtp.ZDistancePacket;
 import se.bitcraze.crazyflie.lib.log.LogAdapter;
 import se.bitcraze.crazyflie.lib.log.LogConfig;
@@ -91,6 +92,7 @@ public class MainPresenter {
                     checkForBuzzerDeck();
                     checkForNoOfRingEffects();
                     checkForZRanger();
+                    checkForBrushless();
                 }
             }
             mLogg = mCrazyflie.getLogg();
@@ -164,6 +166,19 @@ public class MainPresenter {
             }
         });
         mCrazyflie.getParam().requestParamUpdate("deck.bcZRanger");
+    }
+
+    private void checkForBrushless() {
+        if (mParamToc != null) {
+            for (String key : mParamToc.getTocElementMap().keySet()) {
+                if (key.startsWith("supervisor.")) {
+                    mainActivity.showArmButton();
+                    Log.d(LOG_TAG, "Supervisor params found, showing arm button");
+                    return;
+                }
+            }
+        }
+        Log.d(LOG_TAG, "No supervisor params found, arm button hidden");
     }
 
     private void checkForNoOfRingEffects() {
@@ -337,6 +352,16 @@ public class MainPresenter {
         } else {
             Log.d(LOG_TAG, "runAltAction - crazyflie is null");
         }
+    }
+
+    public void sendArmCommand() {
+        Log.i(LOG_TAG, "sendArmCommand");
+        sendPacket(SupervisorCrtpPacket.createArmPacket(true));
+    }
+
+    public void sendDisarmCommand() {
+        Log.i(LOG_TAG, "sendDisarmCommand");
+        sendPacket(SupervisorCrtpPacket.createArmPacket(false));
     }
 
     public Crazyflie getCrazyflie(){

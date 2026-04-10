@@ -38,6 +38,7 @@ public enum CrtpPort {
     MEMORY(4),
     LOGGING(5),
     COMMANDER_GENERIC(7),
+    SUPERVISOR(9),
     DEBUGDRIVER(14),
     LINKCTRL(15),
     ALL(255),
